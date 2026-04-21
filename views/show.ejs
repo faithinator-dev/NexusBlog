@@ -1,0 +1,97 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<div class="container pb-5">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <nav aria-label="breadcrumb" class="mb-4">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="/" class="text-decoration-none text-muted">Home</a></li>
+                    <li class="breadcrumb-item active text-light" aria-current="page">Post Details</li>
+                </ol>
+            </nav>
+
+            <article>
+                <header class="mb-5">
+                    <h1 class="display-5 fw-bold mb-3"><%= post.title %></h1>
+                    <div class="d-flex align-items-center text-muted">
+                        <div class="bg-primary rounded-circle me-2" style="width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: white;">
+                            <%= post.authorName.charAt(0).toUpperCase() %>
+                        </div>
+                        <div>
+                            <span class="d-block text-light fw-semibold"><%= post.authorName %></span>
+                            <small><%= post.createdAt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></small>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="card bg-dark border-0 p-4 mb-4" style="background-color: #1f1f1f !important;">
+                    <div class="card-body">
+                        <p class="lead" style="white-space: pre-wrap; line-height: 1.8;"><%= post.content %></p>
+                    </div>
+                    <div class="card-footer bg-transparent border-top border-secondary pt-3 d-flex align-items-center justify-content-between">
+                        <div class="d-flex align-items-center">
+                            <% if (user) { %>
+                                <form action="/posts/<%= post._id %>/like" method="POST" class="me-3">
+                                    <button type="submit" class="btn <%= post.likedBy.includes(user.id) ? 'btn-danger' : 'btn-outline-danger' %> btn-sm rounded-pill px-3 d-flex align-items-center">
+                                        <span class="me-1">&hearts;</span> <%= post.likedBy.includes(user.id) ? 'Liked' : 'Like' %> (<%= post.likedBy.length %>)
+                                    </button>
+                                </form>
+                            <% } else { %>
+                                <div class="btn btn-outline-danger btn-sm rounded-pill px-3 d-flex align-items-center disabled me-3">
+                                    <span class="me-1">&hearts;</span> Likes (<%= post.likedBy.length %>)
+                                </div>
+                            <% } %>
+
+                            <% if (user && user.id.toString() === post.authorId.toString()) { %>
+                                <a href="/posts/<%= post._id %>/edit" class="btn btn-outline-info btn-sm rounded-pill px-3 me-2">Edit</a>
+                                <form action="/posts/<%= post._id %>?_method=DELETE" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-outline-secondary btn-sm rounded-pill px-3" onclick="return confirm('Delete this post?')">Delete</button>
+                                </form>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Liker Section (Author Only) -->
+                <% if (user && user.id.toString() === post.authorId.toString() && likerUsernames.length > 0) { %>
+                    <div class="mb-5 p-3 bg-dark border border-secondary rounded shadow-sm">
+                        <small class="text-muted fw-bold d-block mb-2">LIKED BY:</small>
+                        <div class="d-flex flex-wrap gap-2">
+                            <% likerUsernames.forEach(username => { %>
+                                <span class="badge bg-secondary opacity-75 rounded-pill px-3"><%= username %></span>
+                            <% }) %>
+                        </div>
+                    </div>
+                <% } %>
+
+                <section class="comments-section mt-5">
+                    <h4 class="fw-bold mb-4">Comments</h4>
+                    
+                    <% if (user) { %>
+                        <div class="card bg-dark border-0 p-3 mb-4" style="background-color: #1f1f1f !important;">
+                            <form action="/posts/<%= post._id %>/comment" method="POST">
+                                <div class="mb-3">
+                                    <textarea name="text" class="form-control" rows="3" placeholder="Share your thoughts..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-sm px-4">Post Comment</button>
+                            </form>
+                        </div>
+                    <% } %>
+
+                    <div class="mt-4">
+                        <% if (post.comments.length > 0) { %>
+                            <% post.comments.forEach(comment => { %>
+                                <%- include('partials/comment', { comment: comment, postId: post._id, isReply: false }) %>
+                            <% }) %>
+                        <% } else { %>
+                            <p class="text-muted text-center py-4">No comments yet. Start the conversation!</p>
+                        <% } %>
+                    </div>
+                </section>
+            </article>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

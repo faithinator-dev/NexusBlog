@@ -1,0 +1,60 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<div class="container pb-5">
+    <div class="row mb-4">
+        <div class="col-md-8 mx-auto text-center">
+            <h1 class="fw-bold">Your Dashboard</h1>
+            <p class="text-muted">Manage the stories you've shared with the community.</p>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-10 mx-auto">
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover mb-0">
+                            <thead class="bg-secondary opacity-25">
+                                <tr>
+                                    <th class="px-4 py-3 border-0">Title</th>
+                                    <th class="px-4 py-3 border-0">Date Published</th>
+                                    <th class="px-4 py-3 border-0 text-center">Likes</th>
+                                    <th class="px-4 py-3 border-0 text-end">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <% if (posts.length > 0) { %>
+                                    <% posts.forEach(post => { %>
+                                        <tr>
+                                            <td class="px-4 py-3 align-middle fw-semibold">
+                                                <a href="/posts/<%= post.id %>" class="text-white text-decoration-none"><%= post.title %></a>
+                                            </td>
+                                            <td class="px-4 py-3 align-middle text-muted small"><%= post.createdAt.toLocaleDateString() %></td>
+                                            <td class="px-4 py-3 align-middle text-center"><%= post.likes %></td>
+                                            <td class="px-4 py-3 align-middle text-end">
+                                                <a href="/posts/<%= post.id %>/edit" class="btn btn-sm btn-outline-info me-2 rounded-pill px-3">Edit</a>
+                                                <form action="/posts/<%= post.id %>?_method=DELETE" method="POST" class="d-inline">
+                                                    <button type="submit" class="btn btn-sm btn-outline-secondary rounded-pill px-3" onclick="return confirm('Delete this post permanently?')">Delete</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    <% }) %>
+                                <% } else { %>
+                                    <tr>
+                                        <td colspan="4" class="text-center py-5 text-muted">
+                                            You haven't written any posts yet. 
+                                            <a href="/posts/new" class="text-primary text-decoration-none fw-bold">Start writing!</a>
+                                        </td>
+                                    </tr>
+                                <% } %>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>

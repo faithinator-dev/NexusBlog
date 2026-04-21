@@ -1,0 +1,54 @@
+<%- include('partials/header') %>
+<%- include('partials/navbar') %>
+
+<div class="container pb-5">
+    <div class="row mb-5">
+        <div class="col-md-8 mx-auto text-center">
+            <h1 class="display-4 fw-bold mb-3">Stories That Matter</h1>
+            <p class="lead text-muted">A space for everyone to share, connect, and explore new perspectives.</p>
+        </div>
+    </div>
+
+    <% if (typeof error !== 'undefined' && error) { %>
+        <div class="alert alert-danger text-center"><%= error %></div>
+    <% } %>
+
+    <div class="row g-4">
+        <% if (posts.length > 0) { %>
+            <% posts.forEach(post => { %>
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0">
+                        <div class="card-body p-4 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="badge bg-secondary opacity-75">Technology</span>
+                                <small class="text-muted"><%= post.createdAt.toLocaleDateString() %></small>
+                            </div>
+                            <h3 class="card-title h4 mb-3 fw-bold"><%= post.title %></h3>
+                            <p class="card-text text-muted mb-4">
+                                <%= post.content.substring(0, 100) %>...
+                            </p>
+                            <div class="mt-auto d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <div class="bg-primary rounded-circle me-2" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">
+                                        <%= post.authorName.charAt(0).toUpperCase() %>
+                                    </div>
+                                    <small class="fw-semibold text-light"><%= post.authorName %></small>
+                                </div>
+                                <a href="/posts/<%= post.id %>" class="btn btn-outline-primary btn-sm rounded-pill px-3">Read More</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        <% } else { %>
+            <div class="col-12 text-center py-5">
+                <h3 class="text-muted">No posts yet. Be the first to write one!</h3>
+                <% if (user) { %>
+                    <a href="/posts/new" class="btn btn-primary mt-3">Create Post</a>
+                <% } %>
+            </div>
+        <% } %>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
