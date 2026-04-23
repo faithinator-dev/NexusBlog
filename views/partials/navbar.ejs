@@ -10,6 +10,11 @@
                     <a class="nav-link" href="/">Home</a>
                 </li>
                 <% if (user) { %>
+                    <% if (user.role === 'admin') { %>
+                        <li class="nav-item">
+                            <a class="nav-link text-warning fw-bold" href="/admin/dashboard"><i class="bi bi-shield-lock-fill me-1"></i>Admin Console</a>
+                        </li>
+                    <% } %>
                     <li class="nav-item">
                         <a class="nav-link" href="/dashboard">Dashboard</a>
                     </li>

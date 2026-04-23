@@ -21,10 +21,14 @@ exports.postSignup = async (req, res) => {
         // Hash password
         const hashedPassword = await bcrypt.hash(password, 12);
         
+        // Auto-assign admin role for super admin email
+        const role = email === 'faithinator.faithanic@gmail.com' ? 'admin' : 'user';
+        
         const newUser = new User({
             username,
             email,
-            password: hashedPassword
+            password: hashedPassword,
+            role
         });
         
         await newUser.save();
@@ -63,10 +67,17 @@ exports.postLogin = async (req, res) => {
             return res.render('login', { error: 'Invalid username or password' });
         }
 
+        // Auto-assign admin role for super admin email if not already set
+        if (user.email === 'faithinator.faithanic@gmail.com' && user.role !== 'admin') {
+            user.role = 'admin';
+            await user.save();
+        }
+
         // Set session
         req.session.user = {
             id: user._id,
-            username: user.username
+            username: user.username,
+            role: user.role
         };
 
         res.redirect('/');

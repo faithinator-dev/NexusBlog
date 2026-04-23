@@ -27,7 +27,8 @@
 
                 <div class="card bg-dark border-0 p-4 mb-4" style="background-color: #1f1f1f !important;">
                     <div class="card-body">
-                        <p class="lead" style="white-space: pre-wrap; line-height: 1.8;"><%= post.content %></p>
+                        <div id="post-markdown-content" class="lead" style="line-height: 1.8;"></div>
+                        <script id="post-markdown-source" type="application/json"><%- JSON.stringify(post.content) %></script>
                     </div>
                     <div class="card-footer bg-transparent border-top border-secondary pt-3 d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center">

@@ -3,6 +3,45 @@
             <p class="text-muted mb-0">&copy; 2026 Nexus Blog. A space for every story.</p>
         </div>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/simplemde/latest/simplemde.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        document.querySelectorAll('textarea[data-markdown-editor="true"]').forEach((textarea) => {
+            if (window.SimpleMDE) {
+                const simplemde = new SimpleMDE({
+                    element: textarea,
+                    spellChecker: false,
+                    status: false,
+                    autosave: {
+                        enabled: true,
+                        uniqueId: "NexusPostEditor",
+                        delay: 1000,
+                    },
+                    placeholder: textarea.getAttribute('placeholder') || 'Write in Markdown...',
+                    renderingConfig: {
+                        singleLineBreaks: false,
+                        codeSyntaxHighlighting: true,
+                    }
+                });
+                
+                // Automatically open side-by-side mode for a unique experience
+                setTimeout(() => {
+                    if (!simplemde.isPreviewActive()) {
+                        simplemde.toggleSideBySide();
+                    }
+                }, 500);
+            }
+        });
+
+        const markdownTarget = document.getElementById('post-markdown-content');
+        const markdownSource = document.getElementById('post-markdown-source');
+
+        if (markdownTarget && markdownSource && window.marked && window.DOMPurify) {
+            const markdownText = JSON.parse(markdownSource.textContent || '""');
+            markdownTarget.innerHTML = DOMPurify.sanitize(marked.parse(markdownText));
+        }
+    </script>
 </body>
 </html>
