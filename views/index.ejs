@@ -1,54 +1,142 @@
 <%- include('partials/header') %>
 <%- include('partials/navbar') %>
 
-<div class="container pb-5">
-    <div class="row mb-5">
-        <div class="col-md-8 mx-auto text-center">
-            <h1 class="display-4 fw-bold mb-3">Stories That Matter</h1>
-            <p class="lead text-muted">A space for everyone to share, connect, and explore new perspectives.</p>
+<!-- Hero Section with Modern Gradient -->
+<div class="py-5 mb-5 shadow-sm" style="background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); color: white;">
+    <div class="container text-center py-4">
+        <h1 class="display-3 fw-800 mb-3">Insights for the curious.</h1>
+        <p class="lead mb-4 opacity-75">Join our community of thinkers, writers, and creators.</p>
+        
+        <!-- Search Engine -->
+        <div class="row justify-content-center mt-4">
+            <div class="col-md-7">
+                <form action="/search" method="GET" class="input-group shadow-lg rounded-pill overflow-hidden">
+                    <input type="text" name="q" class="form-control form-control-lg border-0 px-4" placeholder="Search titles, tags, or authors..." value="<%= typeof keyword !== 'undefined' ? keyword : '' %>" required>
+                    <button class="btn btn-dark btn-lg px-4" type="submit">
+                        <i class="bi bi-search"></i>
+                    </button>
+                </form>
+            </div>
         </div>
     </div>
+</div>
 
-    <% if (typeof error !== 'undefined' && error) { %>
-        <div class="alert alert-danger text-center"><%= error %></div>
-    <% } %>
+<div class="container my-5">
+    <div class="row g-5">
+        <!-- Main Content -->
+        <div class="col-lg-8">
+            <% if (typeof keyword !== 'undefined') { %>
+                <div class="mb-5 d-flex align-items-center justify-content-between p-4 bg-white rounded-4 border">
+                    <div>
+                        <span class="text-muted">Search results for</span>
+                        <h4 class="mb-0 fw-bold">"<%= keyword %>"</h4>
+                    </div>
+                    <a href="/" class="btn btn-sm btn-outline-secondary rounded-pill">Clear Search</a>
+                </div>
+            <% } %>
 
-    <div class="row g-4">
-        <% if (posts.length > 0) { %>
-            <% posts.forEach(post => { %>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 shadow-sm border-0">
-                        <div class="card-body p-4 d-flex flex-column">
-                            <div class="d-flex justify-content-between align-items-center mb-3">
-                                <span class="badge bg-secondary opacity-75">Technology</span>
-                                <small class="text-muted"><%= post.createdAt.toLocaleDateString() %></small>
-                            </div>
-                            <h3 class="card-title h4 mb-3 fw-bold"><%= post.title %></h3>
-                            <p class="card-text text-muted mb-4">
-                                <%= post.content.substring(0, 100) %>...
-                            </p>
-                            <div class="mt-auto d-flex justify-content-between align-items-center">
-                                <div class="d-flex align-items-center">
-                                    <div class="bg-primary rounded-circle me-2" style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold;">
-                                        <%= post.authorName.charAt(0).toUpperCase() %>
+            <% if (posts.length > 0) { %>
+                <div class="row g-4">
+                    <% posts.forEach(post => { %>
+                        <div class="col-12">
+                            <article class="card border-0 shadow-sm overflow-hidden h-100">
+                                <% if(post.featuredImage) { %>
+                                    <div style="height: 240px; overflow: hidden;">
+                                        <img src="<%= post.featuredImage %>" class="card-img-top transition" style="height: 100%; width: 100%; object-fit: cover;" alt="<%= post.title %>">
                                     </div>
-                                    <small class="fw-semibold text-light"><%= post.authorName %></small>
+                                <% } %>
+                                <div class="card-body p-4 p-md-5">
+                                    <div class="d-flex align-items-center gap-2 mb-3">
+                                        <% if(post.categoryId) { %>
+                                            <span class="badge bg-indigo-soft text-primary px-3 py-2 rounded-pill small fw-bold" style="background: #eef2ff;">
+                                                <%= post.categoryId.name %>
+                                            </span>
+                                        <% } %>
+                                        <span class="text-muted small">• <%= post.createdAt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) %></span>
+                                    </div>
+                                    
+                                    <h2 class="h2 fw-bold mb-3">
+                                        <a href="/posts/<%= post._id %>" class="text-decoration-none text-dark hover-primary transition">
+                                            <%= post.title %>
+                                        </a>
+                                    </h2>
+                                    
+                                    <p class="text-secondary mb-4 line-clamp-2 fs-5">
+                                        <%= post.content.substring(0, 180).replace(/<[^>]*>?/gm, '') %>...
+                                    </p>
+                                    
+                                    <div class="d-flex justify-content-between align-items-center pt-4 border-top">
+                                        <div class="d-flex align-items-center gap-3">
+                                            <img src="https://ui-avatars.com/api/?name=<%= post.authorName %>&background=6366f1&color=fff&bold=true" class="rounded-circle" width="40">
+                                            <div>
+                                                <div class="fw-bold small"><%= post.authorName %></div>
+                                                <div class="text-muted extra-small">Author</div>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex gap-4">
+                                            <span class="text-muted small d-flex align-items-center gap-1"><i class="bi bi-heart"></i> <%= post.likedBy.length %></span>
+                                            <span class="text-muted small d-flex align-items-center gap-1"><i class="bi bi-chat"></i> <%= post.comments.length %></span>
+                                        </div>
+                                    </div>
                                 </div>
-                                <a href="/posts/<%= post.id %>" class="btn btn-outline-primary btn-sm rounded-pill px-3">Read More</a>
+                            </article>
+                        </div>
+                    <% }) %>
+                </div>
+            <% } else { %>
+                <div class="text-center py-5 bg-white rounded-4 border border-dashed">
+                    <i class="bi bi-search display-1 text-light"></i>
+                    <h3 class="mt-4 fw-bold">No posts match your search</h3>
+                    <p class="text-muted">Try checking your spelling or using more general terms.</p>
+                    <a href="/" class="btn btn-primary mt-2">Browse All Posts</a>
+                </div>
+            <% } %>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="col-lg-4">
+            <div class="sticky-top" style="top: 100px;">
+                <!-- Categories Sidebar -->
+                <% if (typeof categories !== 'undefined' && categories.length > 0) { %>
+                    <div class="card border-0 shadow-sm rounded-4 mb-4">
+                        <div class="card-body p-4">
+                            <h5 class="fw-bold mb-4">Categories</h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                <% categories.forEach(cat => { %>
+                                    <a href="/search?q=<%= cat.name %>" class="btn btn-light border-0 rounded-pill px-3 py-2 small fw-500 transition-all hover-primary-bg">
+                                        <%= cat.name %>
+                                    </a>
+                                <% }) %>
                             </div>
                         </div>
                     </div>
-                </div>
-            <% }) %>
-        <% } else { %>
-            <div class="col-12 text-center py-5">
-                <h3 class="text-muted">No posts yet. Be the first to write one!</h3>
-                <% if (user) { %>
-                    <a href="/posts/new" class="btn btn-primary mt-3">Create Post</a>
                 <% } %>
+                
+                <!-- CTA Card -->
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden text-white" style="background: var(--dark);">
+                    <div class="card-body p-4 p-md-5">
+                        <h3 class="fw-bold mb-3">Write on Nexus.</h3>
+                        <p class="opacity-75 mb-4">Share your knowledge and grow your audience.</p>
+                        <a href="/posts/new" class="btn btn-primary w-100 py-3 fw-bold rounded-pill">Start Writing</a>
+                    </div>
+                </div>
             </div>
-        <% } %>
+        </div>
     </div>
 </div>
+
+<style>
+    .fw-800 { font-weight: 800; }
+    .extra-small { font-size: 0.75rem; }
+    .hover-primary:hover { color: var(--primary) !important; }
+    .hover-primary-bg:hover { background-color: var(--primary) !important; color: white !important; }
+    .transition-all { transition: all 0.3s ease; }
+    .line-clamp-2 {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;  
+        overflow: hidden;
+    }
+</style>
 
 <%- include('partials/footer') %>

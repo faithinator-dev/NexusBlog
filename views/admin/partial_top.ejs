@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus Admin Portal</title>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Global CSS -->
+    <link rel="stylesheet" href="/index.css">
+    <style>
+        :root {
+            --sidebar-w: 260px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9; /* Slightly darker than index.css bg for contrast */
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Modern Sidebar */
+        .sidebar {
+            width: var(--sidebar-w);
+            background: var(--dark);
+            color: white;
+            position: fixed;
+            height: 100vh;
+            left: 0;
+            top: 0;
+            z-index: 1000;
+            padding: 24px;
+            transition: all 0.3s;
+        }
+
+        .sidebar-brand {
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            margin-bottom: 48px;
+            text-decoration: none;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            color: #94a3b8;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-link:hover {
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+        }
+
+        .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-link i {
+            margin-right: 12px;
+            font-size: 1.25rem;
+        }
+
+        /* Main View */
+        .main-view {
+            flex-grow: 1;
+            margin-left: var(--sidebar-w);
+            padding: 32px;
+        }
+
+        .admin-nav {
+            background: white;
+            border-radius: 12px;
+            padding: 12px 24px;
+            margin-bottom: 32px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Dashboard Refinement */
+        .stat-card {
+            background: white;
+            border: none;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            margin-bottom: 16px;
+        }
+
+        .icon-blue { background: #eef2ff; color: var(--primary); }
+        .icon-green { background: #ecfdf5; color: var(--accent); }
+        .icon-purple { background: #f5f3ff; color: #8b5cf6; }
+        .icon-orange { background: #fff7ed; color: #f97316; }
+
+        .table-container {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            margin-top: 32px;
+        }
+
+        .table thead th {
+            background: #f8fafc;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-size: 11px;
+            letter-spacing: 1px;
+            padding: 16px;
+            border-top: none;
+        }
+
+        .badge-admin { background: #eef2ff; color: var(--primary); }
+        .badge-user { background: #f1f5f9; color: var(--text-muted); }
+
+        .btn-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            background: white;
+            color: var(--text-muted);
+            transition: all 0.2s;
+        }
+
+        .btn-action:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #f8fafc;
+        }
+
+        .btn-delete:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: #fef2f2;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <a href="/" class="sidebar-brand">
+            <i class="bi bi-rocket-takeoff-fill me-2"></i> NEXUS
+        </a>
+        <nav class="nav flex-column">
+            <a href="/admin/dashboard" class="nav-link <%= active === 'dashboard' ? 'active' : '' %>">
+                <i class="bi bi-grid-1x2"></i> Overview
+            </a>
+            <a href="/admin/users" class="nav-link <%= active === 'users' ? 'active' : '' %>">
+                <i class="bi bi-people"></i> Directory
+            </a>
+            <a href="/admin/posts" class="nav-link <%= active === 'posts' ? 'active' : '' %>">
+                <i class="bi bi-file-earmark-richtext"></i> Content
+            </a>
+            <a href="/admin/categories" class="nav-link <%= active === 'categories' ? 'active' : '' %>">
+                <i class="bi bi-bookmark-star"></i> Taxonomy
+            </a>
+            <div class="mt-5 pt-5 border-top border-secondary">
+                <a href="/" class="nav-link text-danger">
+                    <i class="bi bi-box-arrow-left"></i> Exit Admin
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Main View -->
+    <div class="main-view">
+        <div class="admin-nav">
+            <div>
+                <h5 class="mb-0 fw-bold"><%= active.charAt(0).toUpperCase() + active.slice(1) %></h5>
+                <small class="text-muted">Welcome back, Superuser</small>
+            </div>
+            <div class="d-flex align-items-center gap-3">
+                <div class="text-end">
+                    <div class="fw-bold"><%= user.username %></div>
+                    <small class="text-muted"><%= user.role %></small>
+                </div>
+                <img src="https://ui-avatars.com/api/?name=<%= user.username %>&background=6366f1&color=fff&bold=true" class="rounded-3 shadow-sm" width="40" height="40">
+            </div>
+        </div>

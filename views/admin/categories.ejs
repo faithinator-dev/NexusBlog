@@ -1,0 +1,59 @@
+<%- include('partial_top', { active: 'categories' }) %>
+
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-4">
+            <div class="table-card mt-0">
+                <div class="table-header">
+                    <h5 class="m-0 fw-bold">Add New Category</h5>
+                </div>
+                <div class="p-4">
+                    <form action="/admin/categories" method="POST">
+                        <div class="mb-3">
+                            <label class="form-label">Category Name</label>
+                            <input type="text" name="name" class="form-control" placeholder="e.g. Technology" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary w-100">Create Category</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="table-card mt-0">
+                <div class="table-header">
+                    <h5 class="m-0 fw-bold">Existing Categories</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="table align-middle">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Created At</th>
+                                <th class="text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <% categories.forEach(cat => { %>
+                                <tr>
+                                    <td class="fw-bold"><%= cat.name %></td>
+                                    <td class="text-muted small"><%= cat.createdAt.toLocaleDateString() %></td>
+                                    <td>
+                                        <div class="d-flex justify-content-center">
+                                            <form action="/admin/categories/<%= cat._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this category?')">
+                                                <button type="submit" class="btn-action btn-delete">
+                                                    <i class="bi bi-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            <% }) %>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partial_bottom') %>

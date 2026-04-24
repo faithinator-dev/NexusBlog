@@ -98,7 +98,7 @@ exports.logout = (req, res) => {
 exports.getProfile = async (req, res) => {
     try {
         const user = await User.findById(req.session.user.id);
-        res.render('profile', { user });
+        res.render('profile', { profileUser: user, posts: [], editMode: true });
     } catch (err) {
         res.redirect('/dashboard');
     }
@@ -113,6 +113,10 @@ exports.updateProfile = async (req, res) => {
         user.username = username;
         user.email = email;
         user.bio = bio;
+        
+        if (req.file) {
+            user.avatarUrl = req.file.path; // Cloudinary URL
+        }
 
         if (password && password.trim() !== "") {
             user.password = await bcrypt.hash(password, 12);
@@ -123,8 +127,10 @@ exports.updateProfile = async (req, res) => {
         // Update session
         req.session.user.username = user.username;
         
-        res.redirect('/profile');
+        res.redirect(`/profile/${user.username}`);
     } catch (err) {
-        res.render('profile', { error: 'Update failed. Username or email might be taken.' });
+        console.error(err);
+        const user = await User.findById(req.session.user.id);
+        res.render('profile', { profileUser: user, posts: [], editMode: true, error: 'Update failed. Username or email might be taken.' });
     }
 };

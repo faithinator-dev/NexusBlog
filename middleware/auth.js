@@ -11,7 +11,8 @@ exports.isLoggedIn = (req, res, next) => {
 // Middleware to check if user is the author of a post
 exports.isAuthor = async (req, res, next) => {
     try {
-        const post = await Post.findById(req.params.id);
+        const query = req.params.slug && req.params.slug.length > 20 ? { _id: req.params.slug } : { slug: req.params.slug };
+        const post = await Post.findOne(query);
         if (post && post.authorId.toString() === req.session.user.id.toString()) {
             return next();
         }

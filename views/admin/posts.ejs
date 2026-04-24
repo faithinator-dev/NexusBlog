@@ -1,41 +1,58 @@
+<%- include('partial_top', { active: 'posts' }) %>
+
 <div class="container-fluid">
-    <div class="card p-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h4 class="fw-bold mb-0">Post Moderation</h4>
+    <div class="table-card mt-0">
+        <div class="table-header">
+            <h4 class="m-0 fw-bold">Content Moderation</h4>
+            <div class="text-muted small">Managing all <%= posts.length %> blog posts</div>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle">
+            <table class="table align-middle table-hover">
                 <thead>
                     <tr>
-                        <th>Post Title</th>
-                        <th>Author</th>
-                        <th>Engagement</th>
+                        <th>Post Identity</th>
+                        <th>Content Preview</th>
+                        <th>Creator</th>
+                        <th>Stats</th>
                         <th>Published</th>
-                        <th>Actions</th>
+                        <th class="text-center">Operations</th>
                     </tr>
                 </thead>
                 <tbody>
                     <% posts.forEach(p => { %>
                         <tr>
                             <td>
-                                <div class="fw-bold"><%= p.title %></div>
-                                <div class="text-muted small text-truncate" style="max-width: 300px;"><%= p.content.substring(0, 100) %>...</div>
+                                <div class="fw-bold text-dark"><%= p.title %></div>
+                            </td>
+                            <td>
+                                <div class="text-muted small text-truncate" style="max-width: 250px;">
+                                    <%= p.content.substring(0, 100) %>...
+                                </div>
                             </td>
                             <td>
                                 <div class="fw-bold"><%= p.authorName %></div>
+                                <div class="text-muted small"><%= p.authorEmail || 'N/A' %></div>
                             </td>
                             <td>
-                                <span class="me-3 text-muted"><i class="bi bi-heart-fill text-danger"></i> <%= p.likedBy.length %></span>
-                                <span class="text-muted"><i class="bi bi-chat-dots-fill text-primary"></i> <%= p.comments.length %></span>
+                                <div class="d-flex gap-3">
+                                    <span class="text-danger small"><i class="bi bi-heart-fill me-1"></i><%= p.likedBy.length %></span>
+                                    <span class="text-primary small"><i class="bi bi-chat-text-fill me-1"></i><%= p.comments.length %></span>
+                                </div>
                             </td>
-                            <td class="text-muted small"><%= p.createdAt.toLocaleString() %></td>
+                            <td class="text-muted small"><%= p.createdAt ? p.createdAt.toLocaleDateString() : 'N/A' %></td>
                             <td>
-                                <div class="d-flex gap-2">
-                                    <a href="/posts/<%= p.id %>" class="btn btn-sm btn-outline-primary" title="View">
+                                <div class="d-flex justify-content-center gap-2">
+                                    <a href="/posts/<%= p._id %>" target="_blank" class="btn-action" title="View Post">
                                         <i class="bi bi-eye"></i>
                                     </a>
-                                    <form action="/admin/posts/<%= p.id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this post?')">
-                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Post">
+                                    <!-- Hide/Publish Toggle (Algorithm 3.2.3) -->
+                                    <form action="/admin/posts/<%= p._id %>/status?_method=PUT" method="POST">
+                                        <button type="submit" class="btn-action" title="<%= p.status === 'published' ? 'Hide' : 'Publish' %> Post">
+                                            <i class="bi <%= p.status === 'published' ? 'bi-eye-slash text-warning' : 'bi-check-circle text-success' %>"></i>
+                                        </button>
+                                    </form>
+                                    <form action="/admin/posts/<%= p._id %>?_method=DELETE" method="POST" onsubmit="return confirm('Delete this post permanently?')">
+                                        <button type="submit" class="btn-action btn-delete" title="Delete Post">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                     </form>
@@ -48,3 +65,5 @@
         </div>
     </div>
 </div>
+
+<%- include('partial_bottom') %>

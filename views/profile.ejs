@@ -1,44 +1,134 @@
 <%- include('partials/header') %>
 <%- include('partials/navbar') %>
 
-<div class="container pb-5">
-    <div class="row">
-        <div class="col-md-6 mx-auto">
-            <div class="card p-4 shadow">
-                <div class="card-body">
-                    <h2 class="fw-bold mb-4">Edit Your Profile</h2>
-                    <p class="text-muted mb-4 small">Update your personal information and biography.</p>
-
-                    <% if (typeof error !== 'undefined' && error) { %>
-                        <div class="alert alert-danger small py-2"><%= error %></div>
-                    <% } %>
-
-                    <form action="/profile" method="POST">
-                        <div class="mb-3">
-                            <label class="form-label text-muted small fw-bold">USERNAME</label>
-                            <input type="text" name="username" class="form-control" value="<%= user.username %>" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-muted small fw-bold">EMAIL ADDRESS</label>
-                            <input type="email" name="email" class="form-control" value="<%= user.email %>" required>
-                        </div>
-                        <div class="mb-3">
-                            <label class="form-label text-muted small fw-bold">BIOGRAPHY</label>
-                            <textarea name="bio" class="form-control" rows="4" placeholder="Tell us a bit about yourself..."><%= user.bio %></textarea>
-                        </div>
-                        <div class="mb-4">
-                            <label class="form-label text-muted small fw-bold">NEW PASSWORD (LEAVE BLANK TO KEEP CURRENT)</label>
-                            <input type="password" name="password" class="form-control" placeholder="••••••••">
-                        </div>
-                        <div class="d-flex gap-2">
-                            <button type="submit" class="btn btn-primary px-4">Update Profile</button>
-                            <a href="/dashboard" class="btn btn-outline-secondary px-4">Cancel</a>
-                        </div>
-                    </form>
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <% if (typeof editMode !== 'undefined' && editMode) { %>
+                <!-- Edit Profile Form -->
+                <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+                    <div class="card-header bg-primary text-white p-4">
+                        <h3 class="mb-0 fw-bold">Edit Your Profile</h3>
+                    </div>
+                    <div class="card-body p-4 p-md-5">
+                        <form action="/profile" method="POST" enctype="multipart/form-data">
+                            <div class="row">
+                                <div class="col-md-4 text-center mb-4">
+                                    <img src="<%= profileUser.avatarUrl || 'https://ui-avatars.com/api/?name=' + profileUser.username + '&background=6366f1&color=fff&size=128&bold=true' %>" 
+                                         class="rounded-circle shadow-sm border mb-3" width="150" height="150" id="avatar-preview">
+                                    <input type="file" name="avatar" class="form-control form-control-sm" onchange="previewAvatar(this)">
+                                    <small class="text-muted d-block mt-2">Upload a square photo for best results.</small>
+                                </div>
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Username</label>
+                                        <input type="text" name="username" class="form-control" value="<%= profileUser.username %>" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Email Address</label>
+                                        <input type="email" name="email" class="form-control" value="<%= profileUser.email %>" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label fw-bold">Bio</label>
+                                        <textarea name="bio" class="form-control" rows="4" placeholder="Tell the world about yourself..."><%= profileUser.bio %></textarea>
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label fw-bold">New Password (leave blank to keep current)</label>
+                                        <input type="password" name="password" class="form-control" placeholder="••••••••">
+                                    </div>
+                                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                        <a href="/profile/<%= profileUser.username %>" class="btn btn-light px-4 rounded-pill">Cancel</a>
+                                        <button type="submit" class="btn btn-primary px-5 rounded-pill">Save Changes</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
                 </div>
-            </div>
+                <script>
+                    function previewAvatar(input) {
+                        if (input.files && input.files[0]) {
+                            var reader = new FileReader();
+                            reader.onload = function(e) {
+                                document.getElementById('avatar-preview').src = e.target.result;
+                            }
+                            reader.readAsDataURL(input.files[0]);
+                        }
+                    }
+                </script>
+
+            <% } else { %>
+                <!-- Public Profile View -->
+                <div class="card border-0 shadow-sm rounded-4 overflow-hidden mb-5">
+                    <div class="card-body p-5 text-center" style="background: linear-gradient(to bottom, #f8fafc 0%, #ffffff 100%);">
+                        <% if (user && user.username === profileUser.username) { %>
+                            <div class="text-end">
+                                <a href="/profile" class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                    <i class="bi bi-pencil-square me-1"></i> Edit Profile
+                                </a>
+                            </div>
+                        <% } %>
+                        <div class="mb-4">
+                            <img src="<%= profileUser.avatarUrl || 'https://ui-avatars.com/api/?name=' + profileUser.username + '&background=6366f1&color=fff&size=128&bold=true' %>" 
+                                 class="rounded-circle shadow-sm border border-4 border-white" width="128" height="128" alt="<%= profileUser.username %>">
+                        </div>
+                        <h1 class="display-5 fw-800 mb-2"><%= profileUser.username %></h1>
+                        <p class="text-muted mb-4 fs-5 mx-auto" style="max-width: 600px;">
+                            <%= profileUser.bio || "This user hasn't added a bio yet. They're too busy writing amazing stories!" %>
+                        </p>
+                        <div class="d-flex justify-content-center gap-3">
+                            <div class="text-center px-4 border-end">
+                                <div class="h4 fw-bold mb-0"><%= posts.length %></div>
+                                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Posts</small>
+                            </div>
+                            <div class="text-center px-4">
+                                <div class="h4 fw-bold mb-0"><%= (profileUser.createdAt || new Date()).getFullYear() %></div>
+                                <small class="text-muted text-uppercase fw-bold" style="font-size: 0.7rem; letter-spacing: 1px;">Joined</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- User's Posts -->
+                <h3 class="fw-bold mb-4 text-center">Stories by <%= profileUser.username %></h3>
+                <% if (posts.length > 0) { %>
+                    <div class="row g-4">
+                        <% posts.forEach(post => { %>
+                            <div class="col-md-6">
+                                <article class="card border-0 shadow-sm h-100 transition-all hover-shadow">
+                                    <% if(post.featuredImage) { %>
+                                        <div style="height: 220px; overflow: hidden;">
+                                            <img src="<%= post.featuredImage %>" class="card-img-top" style="height: 100%; width: 100%; object-fit: cover;">
+                                        </div>
+                                    <% } %>
+                                    <div class="card-body p-4">
+                                        <h4 class="fw-bold mb-3">
+                                            <a href="/posts/<%= post.slug || post._id %>" class="text-decoration-none text-dark hover-primary"><%= post.title %></a>
+                                        </h4>
+                                        <div class="d-flex justify-content-between align-items-center">
+                                            <span class="text-muted small"><i class="bi bi-calendar3 me-1"></i> <%= post.createdAt.toLocaleDateString() %></span>
+                                            <span class="text-muted small"><i class="bi bi-heart-fill text-danger me-1"></i> <%= post.likedBy.length %></span>
+                                        </div>
+                                    </div>
+                                </article>
+                            </div>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <div class="text-center py-5 bg-white rounded-4 border border-dashed">
+                        <i class="bi bi-journal-x display-4 text-light"></i>
+                        <p class="text-muted mt-2 mb-0">No stories published yet.</p>
+                    </div>
+                <% } %>
+            <% } %>
         </div>
     </div>
 </div>
+
+<style>
+    .fw-800 { font-weight: 800; }
+    .hover-shadow:hover { transform: translateY(-5px); box-shadow: 0 1rem 3rem rgba(0,0,0,.1) !important; }
+    .transition-all { transition: all 0.3s ease; }
+</style>
 
 <%- include('partials/footer') %>
